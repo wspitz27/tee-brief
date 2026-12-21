@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intraop TEE surgeon brief</title>
+<meta name="claude:search" content="A checklist app for intraoperative transesophageal echocardiography in cardiac surgery. Pick an operation such as aortic valve replacement, mitral repair, CABG, LVAD or transplant to see the pre-bypass and post-bypass findings and measurements to discuss with the surgeon, with thresholds. Tick items, enter measurements and copy a summary for the surgeon. Dark echo-console look with color Doppler red and blue accents.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TEE brief">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0d10);--panel:light-dark(#f3f4f6,#14171c);--line:light-dark(#d9dce1,#262b33);
+--ink:light-dark(#111318,#e9ecf0);--mute:light-dark(#5a606b,#9aa3ae);
+--red:light-dark(#c8201a,#ff5a4a);--blue:light-dark(#1757c2,#5a9bff);--flag:light-dark(#fde8e6,#3a1512)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:#0b0d10;color:#e9ecf0;padding:18px max(4vw,16px);display:flex;gap:18px;align-items:center;border-bottom:4px solid var(--red)}
+header svg{flex:none;width:92px;height:64px}
+header h1{margin:0;font-size:clamp(24px,3.4vw,38px);line-height:1.05;font-weight:800;font-stretch:112%}
+header p{margin:4px 0 0;color:#9aa3ae;font-size:15px}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr) 340px;max-width:1440px;margin:0 auto}
+nav{border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+nav button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer;font-size:15px}
+nav button:hover{background:var(--panel)}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);font-weight:700}
+nav small{font-size:13px;opacity:.7;align-self:center}
+main{padding:24px max(3vw,16px) 48px}
+main h2{font-size:clamp(28px,3.6vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800;font-stretch:112%}
+.sum{max-width:68ch;color:var(--mute);margin:0 0 18px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.tabs button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs button.pre[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+h3{font-size:20px;margin:26px 0 10px;font-weight:800;font-stretch:112%;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h3 span{font-size:14px;font-weight:500;color:var(--mute);font-stretch:100%}
+ol.items{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.it input[type=checkbox]{width:24px;height:24px;margin:2px 10px;accent-color:var(--blue);cursor:pointer}
+.it label{font-weight:700;cursor:pointer}
+.it.done label{color:var(--mute)}
+.it p{margin:2px 0 0;color:var(--mute);font-size:15px;max-width:72ch}
+.it .th{display:inline-block;margin-top:6px;font-size:14px;color:var(--ink);background:var(--panel);border-radius:6px;padding:2px 8px}
+.it.crit .th{background:var(--flag)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--red);margin-left:6px;white-space:nowrap}
+.it input[type=text]{grid-column:2;width:min(100%,340px);font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin-top:6px}
+.tbl{overflow-x:auto;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:600}
+ul.pit{padding-left:20px;margin:0}ul.pit li{margin:6px 0;max-width:72ch}
+aside{border-left:1px solid var(--line);padding:20px 18px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;background:var(--panel)}
+aside h3{margin-top:0}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .2s}
+.meta{font-size:14px;color:var(--mute);margin:0 0 12px}
+#brief{white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:120px;margin:0 0 12px;font-family:ui-monospace,Menlo,monospace}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;padding:0 14px}
+.btns button.go{background:var(--red);border-color:var(--red);color:#fff}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:1180px){.wrap{grid-template-columns:220px minmax(0,1fr)}aside{grid-column:1/-1;position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);max-height:none;display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px}
+nav button{width:auto;flex:none;white-space:nowrap;border:1px solid var(--line)}nav small{display:none}
+header svg{width:64px;height:46px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 92 64" aria-hidden="true">
+<path d="M46 2 L4 62 A60 60 0 0 0 88 62 Z" fill="#1a1e24"/>
+<path d="M46 2 L26 58 A50 50 0 0 0 46 60 Z" fill="#ff5a4a" opacity=".85"/>
+<path d="M46 2 L46 60 A50 50 0 0 0 66 58 Z" fill="#5a9bff" opacity=".85"/>
+<path d="M30 40 q8 -10 16 0 q8 10 16 0" stroke="#e9ecf0" stroke-width="2.5" fill="none"/>
+</svg>
+<div><h1>Intraop TEE surgeon brief</h1>
+<p>What to measure, and what to say to the surgeon, before and after bypass.</p></div>
+</header>
+<div class="wrap">
+<nav id="nav" aria-label="Procedures"></nav>
+<main id="main"></main>
+<aside>
+<h3>Surgeon brief</h3>
+<div class="bar"><i id="prog"></i></div>
+<p class="meta" id="meta"></p>
+<pre id="brief"></pre>
+<div class="btns"><button class="go" id="copy">Copy brief</button><button id="reset">Clear this case</button></div>
+<p class="note">Built from the items you tick and the values you enter. Reference thresholds follow ASE/SCA and ACC/AHA guidance in general use; confirm against your own institutional practice. Teaching aid, not a substitute for clinical judgment.</p>
+</aside>
+</div>
+
+<script>
+{
+/* ---------- content ---------- */
+/* item: [title, detail, threshold, critical(1), value placeholder] */
+const P=[
+{id:"every-case",name:"Every case",sum:"The baseline exam that applies to all cardiac surgery. Findings here change cannulation, cardioplegia and venting plans, so report them before incision.",
+pre:[
+["Biventricular function baseline","LV EF and regional wall motion (17-segment), RV size and function; the reference for every post-bypass comparison.","LVEF; TAPSE <17 mm, RV FAC <35%, RV S′ <9.5 cm/s = RV dysfunction",1,"LVEF %, TAPSE mm"],
+["Aortic regurgitation","Moderate or worse AR makes antegrade root cardioplegia ineffective and risks LV distension once the heart fibrillates.","≥ moderate AR → plan retrograde/direct ostial cardioplegia and an LV vent",1,"AR grade"],
+["Ascending aorta and arch atheroma","Scan ascending, arch and descending aorta; TEE blind spot in distal ascending/proximal arch – request epiaortic scan if any concern.","Plaque ≥4 mm thick or mobile = complex atheroma → alter cannulation/clamp site",1,"Max plaque mm, mobile?"],
+["PFO / ASD","Color and agitated saline with release of Valsalva. Matters for bicaval snaring, right heart opening, LVAD, hypoxemia.","Any right-to-left shunt",1,""],
+["Persistent left SVC","Dilated coronary sinus; confirm with agitated saline from the left arm. Retrograde cardioplegia will run off.","Coronary sinus >1 cm diameter",1,"CS mm"],
+["LA / LAA thrombus","LAA emptying velocity and spontaneous echo contrast, especially in AF.","LAA velocity <20 cm/s = high thrombus risk",1,""],
+["Coronary sinus catheter position","Guide retrograde cannula placement (ME 4C modified / bicaval).","Tip in CS, not RA or a small branch",0,""],
+["Pericardial and pleural effusion","Note size and any tamponade physiology before induction-related hemodynamic changes.","",0,""]],
+post:[
+["De-airing","Air in LV apex, LA, pulmonary veins and LV septum; intramyocardial air in RCA territory causes inferior/RV dysfunction.","Residual air before weaning; ST elevation inferior leads",1,""],
+["New regional wall motion abnormality","Compare segment by segment with the pre-bypass exam; tell the surgeon the coronary territory.","Any new RWMA",1,"Segments"],
+["RV function","Most common cause of difficult wean after uncomplicated surgery.","TAPSE, FAC, RV dilation, septal flattening",1,"TAPSE mm"],
+["New or worse valve regurgitation","Recheck all four valves, not only the operated one.","",0,""],
+["Aortic dissection at cannulation or clamp site","Look for a new flap in the ascending and descending aorta after decannulation.","Any new intimal flap or hematoma",1,""],
+["Pericardial collection","Especially posterior/around the atria after decannulation and protamine.","",0,""]],
+nums:[["LVEF (biplane)","Normal ≥ 53–55%"],["TAPSE","Abnormal < 17 mm"],["RV FAC","Abnormal < 35%"],["RV S′ (TDI)","Abnormal < 9.5 cm/s"],["Coronary sinus","Dilated > 1 cm (suspect left SVC)"],["Complex aortic plaque","≥ 4 mm or mobile"],["LAA emptying velocity","< 20 cm/s high thrombus risk"]],
+pit:["General anesthesia lowers afterload and makes MR and AR look milder; reload with phenylephrine to awake blood pressure before grading.","The distal ascending aorta and proximal arch are hidden by the airway on TEE; epiaortic ultrasound covers it.","Grade the post-bypass exam at comparable loading and heart rate, off epicardial pacing artifacts where possible."]},
+
+{id:"cabg",name:"CABG",sum:"Baseline wall motion is the key deliverable; post-bypass, every new RWMA must be matched to a graft so the surgeon can check flow.",
+pre:[
+["Regional wall motion by coronary territory","17-segment model: LAD (anterior, anteroseptal, apex), Cx (lateral), RCA (inferior, inferoseptal).","Hypokinetic / akinetic / dyskinetic segments",1,"Segments"],
+["Ischemic MR","Mechanism (tethering, posterior leaflet restriction, Carpentier IIIb) and severity.","Moderate or worse → discuss concomitant mitral repair/replacement",1,"MR grade, EROA"],
+["LV aneurysm, thrombus, VSD","Apical views (ME 4C, ME 2C, TG views).","Apical thrombus, post-MI VSD, pseudoaneurysm",1,""],
+["Aortic atheroma","Determines clamp vs. no-touch / off-pump strategy.","≥4 mm or mobile plaque",1,""],
+["Aortic regurgitation","Cardioplegia strategy.","≥ moderate",0,""],
+["Off-pump: positioning tolerance","During heart displacement watch for new MR, RV compression and LVOT obstruction.","",0,""]],
+post:[
+["New RWMA","Tell the surgeon the territory → graft check (flow probe), possible revision.","Any new RWMA vs. baseline",1,"Territory"],
+["Inferior / RV dysfunction","Air embolism to RCA or SVG to RCA; usually improves with higher perfusion pressure and time.","",1,""],
+["New or worse MR","From ischemia or papillary dysfunction.","Increase ≥1 grade",1,"MR grade"],
+["Global LV and RV function","Inotrope decisions.","",0,"LVEF %"],
+["Aortic dissection at proximal anastomosis/clamp site","","New flap",1,""]],
+nums:[["LAD territory","Anterior, anteroseptal, apex"],["Cx territory","Anterolateral, inferolateral"],["RCA territory","Inferior, inferoseptal, RV free wall"],["Ischemic MR severe","EROA ≥ 0.4 cm² (≥0.2 cm² prognostically important), RVol ≥ 60 mL"]],
+pit:["Regional wall motion can be stunned rather than ischemic; graft flow measurement differentiates.","Pacing (especially RV) causes septal dyskinesis that is not ischemia.","Off-pump: lifting the heart reduces LV filling and image quality; TG views are often lost."]},
+
+{id:"avr-as",name:"AVR — aortic stenosis",sum:"Confirm severity, size the annulus and outflow, and look for anything that changes the operation: dilated aorta, septal bulge, organic MR, or a small annulus that risks patient-prosthesis mismatch.",
+pre:[
+["AS severity","Deep TG or TG long-axis for Doppler alignment; DVI is independent of LVOT diameter.","Severe: Vmax ≥4 m/s, mean ≥40 mmHg, AVA ≤1.0 cm² (≤0.6 cm²/m²), DVI <0.25",1,"Vmax, mean, AVA"],
+["Low-flow, low-gradient pattern","Low EF or small hypertrophied LV with SVi <35 mL/m².","SVi <35 mL/m² with AVA ≤1.0 and mean <40",0,"SVi"],
+["Annulus and LVOT diameter","ME long axis, zoomed, mid-systole, inner edge to inner edge.","Annulus small (≤21 mm) → PPM risk, discuss root enlargement",1,"Annulus mm, LVOT mm"],
+["Valve morphology","Bicuspid (raphe, fish-mouth opening) and calcium extent into the AMVL or LVOT.","Bicuspid → also measure aorta",0,""],
+["Aortic root and ascending aorta","Sinus, STJ and mid-ascending diameters.","≥4.5 cm → consider concomitant ascending replacement",1,"Sinus, STJ, ascending mm"],
+["Basal septal hypertrophy","Septal bulge and small cavity predict LVOT obstruction / SAM once the valve is relieved.","Basal septum ≥15 mm → discuss septal myectomy",1,"Septum mm"],
+["Mitral regurgitation","Functional MR often improves after AVR; organic MR or MAC usually does not.","≥ moderate organic MR",1,"MR grade, mechanism"]],
+post:[
+["Prosthesis seating and leaflet motion","All leaflets/discs moving; no rocking.","",1,""],
+["Transvalvular gradients","Expect high-normal gradients with hyperdynamic post-bypass state; DVI corrects for flow.","Mean >20 mmHg or DVI <0.30 or AT >100 ms → suspect stenosis/PPM",1,"Peak, mean, DVI"],
+["Paravalvular leak","Short-axis clock location, jet origin outside the sewing ring. Small washing jets are normal for mechanical valves.","More than mild PVL → tell surgeon location",1,"Location, severity"],
+["LVOT obstruction / SAM","Small, hyperdynamic, hypertrophied LV after relief of afterload.","LVOT peak gradient >30–50 mmHg",1,"LVOT gradient"],
+["Coronary ostia","New RWMA in LM or RCA territory: prosthesis strut or suture near an ostium.","Any new RWMA",1,""],
+["New MR or AMVL injury","Sutures through the aorto-mitral curtain.","",0,""]],
+nums:[["Severe AS","Vmax ≥ 4 m/s, mean ≥ 40 mmHg, AVA ≤ 1.0 cm²"],["DVI (native)","< 0.25 severe"],["Indexed EOA (PPM)","≤ 0.85 moderate, ≤ 0.65 cm²/m² severe"],["Prosthesis normal","Mean usually < 20 mmHg, DVI ≥ 0.30, AT < 80 ms"],["Ascending aorta","≥ 4.5 cm replace at time of AVR"]],
+pit:["Malalignment underestimates gradients; use the highest velocity from several windows.","Pressure recovery in a small aorta (<3 cm) makes Doppler gradients overestimate.","A bileaflet mechanical valve has a central narrow orifice that can give high local velocities."]},
+
+{id:"aortic-regurg",name:"Aortic regurgitation / AV repair",sum:"Define the mechanism and the cusp geometry; they decide whether the valve can be repaired. Post-repair, residual AR and coaptation must be documented before leaving the operating room.",
+pre:[
+["AR severity","Multiparametric.","Severe: VC >6 mm, jet/LVOT ≥65%, PHT <200 ms, holodiastolic flow reversal in descending aorta, RVol ≥60 mL, EROA ≥0.30 cm²",1,"VC mm, PHT"],
+["Mechanism (functional classification)","Type I: dilated root/STJ/annulus or cusp perforation; Type II: cusp prolapse; Type III: restriction (calcified, rheumatic).","Type III → repair less likely",1,"Type"],
+["Cusp anatomy","Tricuspid vs bicuspid, fenestrations, calcification, eccentric jet direction (opposite the prolapsing cusp).","",0,""],
+["Effective and geometric height","Effective height: annulus plane to coaptation tip; geometric height: cusp length.","Effective height <9 mm = prolapse; geometric height <16 mm (tricuspid) or <19 mm (bicuspid) = poor repair candidate",1,"eH mm, gH mm"],
+["Root dimensions","Annulus, sinus, STJ, ascending.","Annulus >25 mm or root ≥4.5 cm → annuloplasty / root procedure",1,"Annulus, sinus, STJ mm"],
+["LV size and function","","LVESD >50 mm or LVESDi >25 mm/m², EF ≤55%",0,"LVESD"],
+["Cardioplegia and venting","Antegrade root cardioplegia is ineffective with significant AR; watch for LV distension on fibrillation.","Direct ostial / retrograde, LV vent",1,""]],
+post:[
+["Residual AR","Goal none or trace; more than mild after repair predicts failure → second run.","> mild AR",1,"Grade"],
+["Coaptation length and height","Coaptation above the annular plane.","Coaptation length ≥4 mm; effective height ≈9–10 mm",1,"cL mm, eH mm"],
+["Gradient","Especially after bicuspid repair or leaflet plication.","Mean > ~15–20 mmHg",0,"Mean"],
+["Coronary flow and RWMA","","New RWMA",1,""]],
+nums:[["Vena contracta","> 6 mm severe"],["Jet width / LVOT","≥ 65% severe"],["Pressure half-time","< 200 ms severe"],["Descending aorta reversal","Holodiastolic = severe"],["Effective height","< 9 mm prolapse"],["Geometric height","< 16 mm tricuspid, < 19 mm bicuspid"]],
+pit:["PHT shortens with any cause of high LV diastolic pressure; do not grade by PHT alone.","Eccentric jets hug the AMVL and are underestimated by jet width."]},
+
+{id:"root",name:"Aortic root / ascending aorta",sum:"Measure every level of the aorta and define the aortic valve; valve-sparing root replacement depends on cusp quality, and coronary button reimplantation needs post-bypass flow confirmation.",
+pre:[
+["Aortic dimensions","Annulus, sinuses, STJ, mid-ascending; descending aorta. Report technique (inner edge, mid-systole for annulus; end-diastole for root).","Ascending/root ≥5.5 cm (≥5.0 cm bicuspid with risk factors, or rapid growth)",1,"Annulus, sinus, STJ, asc mm"],
+["Aortic valve morphology and AR mechanism","Candidate for valve-sparing (reimplantation / remodeling)?","Calcified or restricted cusps → composite valved graft",1,""],
+["Cusp effective and geometric height","","eH <9 mm prolapse; gH <16 mm tricuspid",0,"eH, gH"],
+["Coronary ostial anatomy","Height above annulus; anomalous origin.","",0,""],
+["Arch and descending atheroma, dissection","Cannulation site and circulatory arrest plan.","",1,""]],
+post:[
+["Residual AR (valve-sparing)","","> mild",1,"Grade"],
+["Coaptation","","Coaptation length ≥4 mm, coaptation above annulus",1,"cL mm"],
+["Coronary button flow","Color Doppler in left main and proximal RCA.","Absent/turbulent flow, new RWMA (RV free wall/inferior → RCA button kink)",1,""],
+["Proximal suture line and graft","Hematoma or pseudoaneurysm around the graft, flow outside the graft.","",0,""],
+["Transvalvular gradient","Composite graft prosthesis.","Mean > 20 mmHg",0,"Mean"]],
+nums:[["Surgery threshold","≥ 5.5 cm (≥ 5.0 cm selected), ≥ 4.5 cm with AV surgery"],["Normal sinus diameter","Indexed to BSA; roughly < 4.0 cm"],["Post valve-sparing goal","No/trace AR, cL ≥ 4 mm"]],
+pit:["The distal ascending aorta and innominate origin are poorly seen; epiaortic scanning complements.","Reverberation artifacts in a dilated aorta mimic a dissection flap: check motion independent of the aortic wall and color flow respecting the line."]},
+
+{id:"type-a",name:"Type A dissection",sum:"Confirm the diagnosis, find the entry tear, explain the AR mechanism and identify coronary involvement; then guide cannulation into the true lumen and check perfusion.",
+pre:[
+["Confirm intimal flap","Flap in ascending aorta; distinguish from reverberation artifact.","",1,""],
+["Entry tear and extent","Root, ascending, arch, descending; branch involvement where visible.","",1,"Location"],
+["True vs false lumen","True: systolic expansion, forward systolic flow; false: larger, smoke/thrombus, slow or reversed flow.","",1,""],
+["AR mechanism","Flap prolapse through the valve, commissural detachment, root dilation, pre-existing bicuspid valve.","Determines resuspension vs root replacement",1,"Mechanism, grade"],
+["Coronary involvement","Flap into RCA/LM ostia; new RWMA (RCA most often).","Any RWMA",1,""],
+["Pericardial effusion / tamponade","Hemopericardium: avoid hypertension and minimize time to sternotomy.","Tamponade physiology",1,""],
+["LV / RV function","","",0,"LVEF"]],
+post:[
+["Cannulation in true lumen","Guidewire seen in true lumen of descending aorta (femoral/axillary); on bypass the true lumen should stay open.","Collapsing true lumen → malperfusion",1,""],
+["Residual AR","After resuspension.","> mild",1,"Grade"],
+["Residual distal false lumen flow","Arch/descending; thrombosis vs persistent flow.","",0,""],
+["Ventricular function and RWMA","Coronary malperfusion or reimplantation problems.","New RWMA",1,""],
+["Graft anastomoses","Leak, hematoma.","",0,""]],
+nums:[["True lumen","Systolic expansion, forward systolic flow"],["False lumen","Larger, spontaneous contrast, thrombus, slow flow"]],
+pit:["Probe insertion can raise blood pressure: deepen anesthesia and keep BP controlled before TEE.","Linear artifacts in the ascending aorta are the most common false-positive flap."]},
+
+{id:"mv-repair",name:"Mitral valve repair",sum:"Localize the lesion segment by segment, predict SAM, and grade residual MR, stenosis and LVOT obstruction after repair: the three reasons for a second pump run.",
+pre:[
+["Mechanism and segments","Carpentier I (annular/perforation), II (prolapse/flail), IIIa (restricted, rheumatic), IIIb (tethered, functional). Map A1–A3 / P1–P3 with ME 4C, commissural, 2C, LAX and 3D en face (surgeon's view, aortic valve at 12 o'clock).","",1,"e.g. P2 flail, ruptured chord"],
+["MR severity","Load to awake BP before grading.","Severe: VC ≥7 mm, EROA ≥0.40 cm², RVol ≥60 mL, RF ≥50%, systolic PV flow reversal",1,"VC, EROA, RVol"],
+["Leaflet and annulus dimensions","AML and PML length; annulus AP and intercommissural diameter (ring sizing).","",0,"AML, PML, annulus mm"],
+["Barlow vs fibroelastic deficiency","Multisegment billowing and thick leaflets vs single-segment thin flail.","",0,""],
+["SAM risk","Report predictors so the surgeon can choose ring size and resect posterior leaflet height.","C-sept <2.5 cm, AML/PML ratio <1.3, PML >1.5 cm, basal septum ≥15 mm, aortomitral angle <120°, small hyperdynamic LV",1,"C-sept, AML/PML"],
+["Mitral annular calcification","Extent and location; affects debridement and ring choice.","",0,""],
+["Tricuspid annulus","Concomitant TV annuloplasty decision.","≥40 mm (≥21 mm/m²) in diastole, or ≥ moderate TR",1,"TV annulus mm"],
+["LA appendage thrombus, AF","Concomitant LAA closure / ablation.","",0,""]],
+post:[
+["Residual MR","Goal none/trace.","> mild → second run",1,"Grade, location"],
+["SAM / LVOT obstruction","Treat: volume, stop inotropes, beta blockade, phenylephrine, slower HR. If persistent → revise.","LVOT peak gradient >30 mmHg or MR with SAM",1,"LVOT gradient"],
+["Mitral stenosis","Mean gradient across repair at reported HR; planimetry/3D MVA.","Mean ≥5–6 mmHg (at HR <100) → concern; MVA <1.5 cm²",1,"Mean, HR"],
+["Coaptation length","","≥8 mm good (≥5 mm minimum)",0,"mm"],
+["Circumflex artery injury","Near P1/P3 annulus with ring sutures.","New lateral/inferolateral RWMA",1,""],
+["Aortic valve injury","Suture through NCC/LCC.","New AR",1,""],
+["Ring dehiscence","Flow between ring and annulus.","",0,""]],
+nums:[["Severe MR","VC ≥ 7 mm, EROA ≥ 0.40 cm², RVol ≥ 60 mL"],["SAM: C-sept distance","< 2.5 cm"],["SAM: AML / PML","< 1.3"],["SAM: PML length","> 1.5 cm"],["Post-repair mean gradient","≤ 5 mmHg acceptable"],["Coaptation length","≥ 8 mm ideal"],["TV annulus","≥ 40 mm or 21 mm/m²"]],
+pit:["Under GA, MR may look only moderate: reload with phenylephrine and volume before calling it.","Mean gradient rises with heart rate and cardiac output post-bypass; report it with HR.","SAM may only appear when the LV is underfilled or on inotropes: re-examine after volume and pacing changes."]},
+
+{id:"mvr",name:"Mitral replacement / functional MR",sum:"For functional MR, report the tethering numbers that predict repair failure so the surgeon can choose chordal-sparing replacement. Post-replacement, check the prosthesis, the LVOT and the AV groove.",
+pre:[
+["Tethering geometry","ME 4C/LAX mid-systole.","Coaptation depth (tenting height) ≥10 mm, tenting area ≥2.5 cm², posterior leaflet angle ≥45°, LVEDD ≥65 mm → repair likely to fail",1,"Tenting height, area"],
+["MR severity","","Severe functional: EROA ≥0.40 cm² (≥0.20 cm² significant), RVol ≥60 mL",1,"EROA"],
+["Rheumatic MS","Commissural fusion, MVA by planimetry/PHT.","Severe: MVA ≤1.5 cm², mean gradient >10 mmHg (at normal HR)",1,"MVA, mean"],
+["LV size, function, RV and PA pressure","","RVSP, RV function",0,"RVSP"],
+["LA/LAA thrombus","","",1,""]],
+post:[
+["Prosthesis function","Disc/leaflet motion; bioprosthesis cusps.","Mean gradient >5–6 mmHg or Vmax >1.9 m/s → suspect obstruction",1,"Mean, HR"],
+["Paravalvular leak","Clock-face location in surgical view.","> mild",1,"Location"],
+["LVOT obstruction","Bioprosthetic strut or retained AML in the LVOT.","LVOT gradient rise",1,"LVOT gradient"],
+["AV groove disruption / LV rupture","Posterior hematoma, echo-free space behind the prosthesis.","Any",1,""],
+["Circumflex territory","","New lateral RWMA",1,""],
+["Aortic valve","Sutures near NCC/LCC.","New AR",0,""]],
+nums:[["Tenting height","≥ 10 mm repair failure risk"],["Tenting area","≥ 2.5 cm²"],["Severe MS","MVA ≤ 1.5 cm²"],["Prosthetic MV normal","Mean ≤ 5 mmHg, Vmax < 1.9 m/s"]],
+pit:["Washing jets of mechanical valves are normal; characteristic number and position by valve type.","Acoustic shadowing from a mechanical mitral prosthesis hides the LA: use TG and off-axis views for PVL."]},
+
+{id:"tricuspid",name:"Tricuspid valve",sum:"Annular size decides concomitant annuloplasty; RV function decides how the patient will wean.",
+pre:[
+["TV annulus diameter","ME 4C, end-diastole.","≥40 mm or >21 mm/m² → annuloplasty even with less than severe TR",1,"Annulus mm"],
+["TR severity and mechanism","Primary (leaflet, pacing lead) vs functional (annular dilation, tethering).","Severe: VC ≥7 mm, EROA ≥0.40 cm², hepatic vein systolic flow reversal",1,"VC, EROA"],
+["Leaflet tethering","Predicts residual TR after ring annuloplasty.","Tenting height >8 mm, tenting area >1.6 cm²",0,"Tenting mm"],
+["Pacing / ICD lead","Lead impinging on a leaflet.","",0,""],
+["RV function and PASP","","TAPSE <17 mm, FAC <35%",1,"TAPSE, RVSP"],
+["PFO/ASD","Right heart opened; shunt management.","",0,""]],
+post:[
+["Residual TR","","> mild",1,"Grade"],
+["Tricuspid stenosis","After ring or repair.","Mean gradient ≥5 mmHg",1,"Mean"],
+["RV function","Support decisions.","",1,"TAPSE"],
+["RCA injury","Near the annulus.","New RV free wall / inferior RWMA",1,""],
+["Heart block","Not echo, but repair sutures near the conduction system.","",0,""]],
+nums:[["TV annulus","≥ 40 mm or > 21 mm/m²"],["Severe TR","VC ≥ 7 mm, EROA ≥ 0.40 cm²"],["Tricuspid stenosis","Mean ≥ 5 mmHg"]],
+pit:["TR is highly load- and ventilation-dependent; grade at representative loading.","Reduced TR after induction does not mean a small annulus will not progress."]},
+
+{id:"hocm",name:"Septal myectomy (HCM)",sum:"Map the septum the surgeon will resect and look for mitral apparatus abnormalities that a myectomy alone will not fix.",
+pre:[
+["Maximum septal thickness and location","Distance from aortic annulus to the thickest point and to the SAM-septal contact.","",1,"Max mm, distance from annulus mm"],
+["Length of septal contact","Extent of resection needed.","",1,"mm"],
+["LVOT gradient","Rest and provoked (PVC, isoproterenol, reduced preload).","≥50 mmHg significant obstruction",1,"Rest / provoked mmHg"],
+["SAM and MR","MR from SAM is posteriorly directed; central or anterior jet → intrinsic mitral disease.","Non-posterior jet",1,"Jet direction"],
+["Mitral apparatus","Elongated AML, anomalous papillary muscle inserting into AML, accessory chords.","Anomalous papillary muscle → resection/realignment",1,""],
+["Midventricular obstruction","Second gradient at papillary level.","",0,""]],
+post:[
+["Residual LVOT gradient","At adequate preload and no inotropes; provoke if necessary.","Peak >30 mmHg (aim <10–20) → consider further resection",1,"mmHg"],
+["Residual SAM and MR","","Persistent SAM or > mild MR",1,""],
+["Iatrogenic VSD","Color across the septum into RV in systole.","Any systolic septal jet (vs septal perforator diastolic flow – normal)",1,""],
+["Aortic valve injury","","New AR",1,""],
+["Residual septal thickness","","",0,"mm"]],
+nums:[["Obstructive LVOT gradient","≥ 30 mmHg; ≥ 50 mmHg intervention"],["Post-myectomy goal","Peak LVOT gradient < 10–20 mmHg"],["Septal perforator flow","Diastolic, intramyocardial – normal"]],
+pit:["Distinguish LVOT gradient (late-peaking, dagger-shaped) from MR jet contamination (earlier, higher velocity).","Inotropes after bypass can recreate obstruction that is not there at rest."]},
+
+{id:"lvad",name:"LVAD implantation",sum:"Several pre-implant findings must be fixed before the pump is turned on: shunts, aortic regurgitation and a mechanical aortic valve. Post-implant, inflow position and the septum guide speed.",
+pre:[
+["PFO / ASD","Unloading the LA reverses the shunt → hypoxemia, paradoxical embolism. Agitated saline with pressure release.","Any shunt → close",1,""],
+["Aortic regurgitation","Creates a blind loop of flow once the pump runs.","More than mild → repair/replace/close",1,"Grade"],
+["Mechanical aortic valve","Thrombosis risk with little opening.","Present → replace with bioprosthesis or oversew",1,""],
+["Mitral stenosis","Limits pump filling.","Mean >5 mmHg",0,""],
+["Tricuspid regurgitation and RV function","Predicts RV failure.","≥ moderate TR or annulus ≥40 mm → consider repair; TAPSE <8 mm, RV/LV ratio >0.75 high risk",1,"TAPSE, TR grade"],
+["LV apical thrombus, LA/LAA thrombus","Apical coring site.","Any",1,""],
+["Aorta at outflow anastomosis","Atheroma.","",0,""]],
+post:[
+["Inflow cannula","Aim toward the mitral valve, away from septum and lateral wall; laminar color flow.","Inflow velocity >1.5–2 m/s or turbulent → malposition/obstruction",1,"Velocity"],
+["Outflow graft","Ascending aorta flow.","Velocity >2 m/s → kink/obstruction",1,"Velocity"],
+["Septal position and LV size","Ramp speed in steps.","Septum leftward = suction/RV failure; rightward bowing = underpumped",1,"Speed, LVIDd"],
+["Aortic valve opening","","Opens every beat to intermittently; new AR",0,"Frequency"],
+["RV function and TR","","Worsening RV dilation",1,"TAPSE"],
+["Unmasked shunt","Repeat agitated saline at full support.","New right-to-left",1,""],
+["De-airing","Air into the pump and outflow.","",1,""]],
+nums:[["RV high risk","TAPSE < 8 mm, RV/LV > 0.75"],["Inflow velocity","< 1.5–2 m/s laminar"],["Outflow velocity","< 2 m/s"],["AR before implant","More than mild → treat"]],
+pit:["Pump inflow obstruction shows as high-velocity aliasing at the cannula and suction events.","Echo-guided speed changes: change one step, wait, reassess septum, AV opening and RV."]},
+
+{id:"transplant",name:"Heart transplant",sum:"The recipient exam is brief; the donor heart post-implant needs a full look at biventricular function and every anastomosis.",
+pre:[
+["Recipient intracardiac thrombus","LV apex, LA/LAA, devices; cannulation and embolism risk.","",1,""],
+["Aortic atheroma","Cannulation site.","",0,""],
+["Existing devices","LVAD, ICD leads, prior sternotomy considerations.","",0,""]],
+post:[
+["RV function","Primary graft and RV failure from pulmonary hypertension are the main early risks.","TAPSE, FAC, RV dilation, septal shift",1,"TAPSE"],
+["LV function and wall thickness","Edema thickens walls early.","LVEF",1,"LVEF"],
+["Pulmonary artery anastomosis","Kink or size mismatch.","Peak velocity >2 m/s or visible narrowing",1,"Velocity"],
+["SVC and IVC anastomoses (bicaval)","Turbulence and gradient.","Velocity >1–1.5 m/s or mean gradient >5 mmHg",1,""],
+["Pulmonary vein / LA anastomosis","LA ridge not to be mistaken for thrombus.","",0,""],
+["Tricuspid regurgitation","Usually from RV dysfunction.","",0,""],
+["Donor PFO","","Close if right-to-left",1,""],
+["Pericardial effusion","","",0,""]],
+nums:[["PA anastomosis","Peak < 2 m/s"],["Caval anastomoses","Mean gradient < 5 mmHg"]],
+pit:["The donor LA cuff produces a ridge at the suture line in biatrial technique."]},
+
+{id:"endocarditis",name:"Endocarditis",sum:"Define everything the infection has destroyed. Abscess, fistula and a second valve change the operation.",
+pre:[
+["Vegetations","Size, mobility, every valve.","Length >10 mm, mobile",1,"mm, valve"],
+["Perivalvular abscess / pseudoaneurysm","Aortic root and mitral-aortic intervalvular fibrosa.","Any → root reconstruction",1,"Location"],
+["Fistula","Aorta-to-cardiac chamber.","",1,""],
+["Leaflet perforation","Including AMVL 'kissing' lesion from an AR jet.","",1,""],
+["Prosthetic valve dehiscence","Rocking motion, PVL.","",1,""],
+["Regurgitation severity","","",0,"Valves/grade"],
+["LV function","","",0,"LVEF"]],
+post:[
+["Residual leaks and fistula","After debridement and patch.","",1,""],
+["Prosthesis function","","Gradients, PVL",1,"Mean"],
+["Other valves","","",0,""],
+["RWMA","Coronary involvement with root reconstruction.","",1,""]],
+nums:[["Large vegetation","> 10 mm"],["Abscess sign","Thickened echolucent/echodense perivalvular area"]],
+pit:["A 2D vegetation may be missed in prosthetic shadowing: use multiple windows and 3D.","Pseudoaneurysm of the intervalvular fibrosa pulsates and fills in systole."]}
+];
+
+/* ---------- state ---------- */
+const KEY="tee-brief-v1";
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let cur=P.find(p=>p.id===location.hash.slice(1))||P[0];
+let tab="pre";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const $=id=>document.getElementById(id);
+
+const st=()=>S[cur.id]||(S[cur.id]={c:{},v:{}});
+
+function nav(){
+  $("nav").innerHTML=P.map(p=>{
+    const s=S[p.id],n=s?Object.values(s.c).filter(Boolean).length:0;
+    return `<button data-id="${p.id}" aria-current="${p===cur}">${esc(p.name)}<small>${n||""}</small></button>`}).join("");
+}
+function items(ph){
+  const s=st();
+  return `<ol class="items">${cur[ph].map((it,i)=>{
+    const k=ph+i,[t,d,th,crit,ph2]=it,on=!!s.c[k];
+    return `<li class="it${crit?" crit":""}${on?" done":""}">
+<input type="checkbox" id="c-${cur.id}-${k}" data-k="${k}"${on?" checked":""}>
+<div><label for="c-${cur.id}-${k}">${esc(t)}${crit?'<span class="tag">Tell surgeon</span>':""}</label>
+${d?`<p>${esc(d)}</p>`:""}${th?`<span class="th">${esc(th)}</span>`:""}</div>
+${ph2?`<input type="text" id="v-${cur.id}-${k}" data-v="${k}" placeholder="${esc(ph2)}" value="${esc(s.v[k]||"")}" aria-label="${esc(t)} value">`:""}
+</li>`}).join("")}</ol>`;
+}
+function render(){
+  const tabs=[["pre","Pre-bypass"],["post","Post-bypass"],["nums","Reference numbers"]];
+  let body;
+  if(tab==="nums") body=`<h3>Thresholds</h3><div class="tbl"><table><thead><tr><th>Measure</th><th>Value</th></tr></thead><tbody>${cur.nums.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
+<h3>Pitfalls</h3><ul class="pit">${cur.pit.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  else body=`<h3>${tab==="pre"?"Before bypass":"After bypass"}<span>${cur[tab].filter(x=>x[3]).length} items to tell the surgeon</span></h3>${items(tab)}`;
+  $("main").innerHTML=`<h2>${esc(cur.name)}</h2><p class="sum">${esc(cur.sum)}</p>
+<div class="tabs" role="group" aria-label="Phase">${tabs.map(([k,l])=>`<button class="${k}" data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>${body}`;
+  nav();brief();
+}
+function brief(){
+  const s=st(),out=[],all=cur.pre.length+cur.post.length;
+  let done=0;
+  for(const [ph,lab] of [["pre","PRE-BYPASS"],["post","POST-BYPASS"]]){
+    const rows=cur[ph].map((it,i)=>{const k=ph+i;if(s.c[k])done++;
+      const v=(s.v[k]||"").trim();return (s.c[k]||v)?`• ${it[0]}${v?": "+v:""}`:null}).filter(Boolean);
+    if(rows.length)out.push(lab,...rows,"");
+  }
+  $("brief").textContent=out.length?`TEE — ${cur.name}\n\n`+out.join("\n").trim():"Tick items and enter values; the brief to read to the surgeon builds here.";
+  $("prog").style.width=(all?done/all*100:0)+"%";
+  $("meta").textContent=`${done} of ${all} items checked · ${cur.name}`;
+}
+
+/* ---------- events ---------- */
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  cur=P.find(p=>p.id===b.dataset.id);tab="pre";history.replaceState(null,"","#"+cur.id);render();scrollTo(0,0)});
+$("main").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b){tab=b.dataset.tab;render()}});
+$("main").addEventListener("change",e=>{const k=e.target.dataset.k;if(k==null)return;
+  st().c[k]=e.target.checked;e.target.closest(".it").classList.toggle("done",e.target.checked);save();brief();nav()});
+$("main").addEventListener("input",e=>{const k=e.target.dataset.v;if(k==null)return;st().v[k]=e.target.value;save();brief()});
+$("copy").addEventListener("click",async()=>{const b=$("copy");
+  try{await navigator.clipboard.writeText($("brief").textContent);b.textContent="Copied"}catch(err){b.textContent="Select the text to copy"}
+  setTimeout(()=>b.textContent="Copy brief",1600)});
+let armed=0;
+$("reset").addEventListener("click",()=>{const b=$("reset");
+  if(!armed){armed=1;b.textContent="Tap again to clear";setTimeout(()=>{armed=0;b.textContent="Clear this case"},2500);return}
+  armed=0;b.textContent="Clear this case";delete S[cur.id];save();render()});
+addEventListener("hashchange",()=>{const p=P.find(p=>p.id===location.hash.slice(1));if(p&&p!==cur){cur=p;tab="pre";render()}});
+addEventListener("claude:export",e=>{const rows=[];for(const p of P)for(const ph of["pre","post"])p[ph].forEach((it,i)=>rows.push({Procedure:p.name,Phase:ph==="pre"?"Pre-bypass":"Post-bypass",Item:it[0],Detail:it[1],Threshold:it[2],"Tell surgeon":it[3]?"Yes":"",Checked:S[p.id]?.c[ph+i]?"Yes":"",Value:S[p.id]?.v[ph+i]||""}));e.detail.setRows("#main",rows)});
+render();
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
